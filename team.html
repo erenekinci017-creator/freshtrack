@@ -18,26 +18,32 @@
   <main class="container-xl pb-4">
     <header class="ft-page-header">
       <h1>Team</h1>
-      <p>Everyone with a FreshTrack account in your store. Managers can change roles here. Visible to managers only.</p>
+      <p>Everyone with a FreshTrack account in your store. Approve new sign-ups and change roles here. Visible to managers only.</p>
     </header>
 
     <section class="row g-3 mb-4 ft-kpi-compact" aria-label="Team summary">
-      <div class="col-4">
+      <div class="col-6 col-md-3">
         <div class="ft-card ft-kpi ft-kpi-safe">
           <span class="ft-kpi-icon"><i class="bi bi-people"></i></span>
           <div><div class="ft-kpi-value" id="kpiMembers">–</div><div class="ft-kpi-label">Members</div></div>
         </div>
       </div>
-      <div class="col-4">
+      <div class="col-6 col-md-3">
         <div class="ft-card ft-kpi ft-kpi-critical">
           <span class="ft-kpi-icon"><i class="bi bi-person-gear"></i></span>
           <div><div class="ft-kpi-value" id="kpiManagers">–</div><div class="ft-kpi-label">Managers</div></div>
         </div>
       </div>
-      <div class="col-4">
-        <div class="ft-card ft-kpi ft-kpi-warning">
+      <div class="col-6 col-md-3">
+        <div class="ft-card ft-kpi ft-kpi-safe">
           <span class="ft-kpi-icon"><i class="bi bi-person-badge"></i></span>
           <div><div class="ft-kpi-value" id="kpiStaff">–</div><div class="ft-kpi-label">Staff</div></div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="ft-card ft-kpi ft-kpi-warning">
+          <span class="ft-kpi-icon"><i class="bi bi-hourglass-split"></i></span>
+          <div><div class="ft-kpi-value" id="kpiPending">–</div><div class="ft-kpi-label">Waiting for approval</div></div>
         </div>
       </div>
     </section>
@@ -45,7 +51,7 @@
     <section class="ft-card" aria-labelledby="teamTitle">
       <div class="ft-card-header">
         <h2 id="teamTitle">Members</h2>
-        <span class="small text-muted"><i class="bi bi-info-circle me-1"></i>New sign-ups start as Staff.</span>
+        <span class="small text-muted"><i class="bi bi-info-circle me-1"></i>New sign-ups start as Staff and need your approval.</span>
       </div>
       <div class="table-responsive">
         <table class="table ft-table ft-table-stack">

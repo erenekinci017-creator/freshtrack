@@ -402,3 +402,8 @@ th[aria-sort="ascending"] .ft-sort .bi, th[aria-sort="descending"] .ft-sort .bi 
 #ftScanReader video { width: 100% !important; height: auto !important; display: block; }
 #scanBtn { color: var(--ft-text); border-color: rgba(255, 255, 255, 0.16); }
 #scanBtn:hover { background: rgba(255, 255, 255, 0.08); }
+
+/* ---------- New-member approval ---------- */
+.ft-pending-dot { background: var(--ft-warning, #F2DC6B); color: #1b1600; font-size: 0.68rem; font-weight: 700; vertical-align: 0.1em; }
+.ft-status-pending { background: rgba(242, 220, 107, 0.14); color: #F2DC6B; border: 1px solid rgba(242, 220, 107, 0.35); }
+.ft-pending-row td { background: rgba(242, 220, 107, 0.05) !important; }

@@ -31,7 +31,8 @@ FT.store = (function () {
     adder:profiles!stock_batches_added_by_fkey ( full_name ),
     disposer:profiles!stock_batches_disposed_by_fkey ( full_name )`;
 
-  let profileCache = null;   // { id, email, full_name, role } of the signed-in user
+  let profileCache = null;   // { id, email, full_name, role, approved } of the signed-in user
+  const PENDING_MESSAGE = 'Your account is waiting for a manager\'s approval. Ask your store manager to approve you on the Team page.';
 
   /* ---------- helpers ---------- */
   function ensureClient() {
@@ -52,6 +53,9 @@ FT.store = (function () {
       [/row-level security/i, 'You do not have permission to do this.'],
       [/Only managers can change roles/i, 'Only managers can change roles.'],
       [/cannot remove your own manager role/i, 'You cannot remove your own manager role.'],
+      [/Only managers can approve/i, 'Only managers can approve members.'],
+      [/cannot remove your own access/i, 'You cannot remove your own access.'],
+      [/function public\.approve_user|approve_user.*does not exist|Could not find the function/i, 'Run sql/approval.sql in Supabase first.'],
       [/aisle_code_check/i, 'Aisle code must look like Dairy-A2.'],
       [/barcode_check/i, 'Barcode must be 8 to 14 digits.'],
       [/Failed to fetch|NetworkError|Load failed/i, 'No connection to the server. Check your internet connection.'],
@@ -100,13 +104,16 @@ FT.store = (function () {
     }
     if (profileCache && profileCache.id === session.user.id) return profileCache;
     const { data: profile, error } = await db
-      .from('profiles').select('id, full_name, role').eq('id', session.user.id).maybeSingle();
+      .from('profiles').select('*').eq('id', session.user.id).maybeSingle();
     if (error) throw friendly(error);
+    const role = (profile && profile.role) || 'staff';
     profileCache = {
       id: session.user.id,
       email: session.user.email,
       full_name: (profile && profile.full_name) || session.user.email,
-      role: (profile && profile.role) || 'staff'
+      role,
+      // New sign-ups wait until a manager approves them (sql/approval.sql). Managers are always approved.
+      approved: role === 'manager' || !profile || profile.approved !== false
     };
     return profileCache;
   }
@@ -115,11 +122,17 @@ FT.store = (function () {
     ensureClient();
     profileCache = null;
     check(await db.auth.signInWithPassword({ email: String(email).trim(), password }));
-    return getCurrentUser();
+    const user = await getCurrentUser();
+    if (user && !user.approved) {
+      await signOut();
+      throw new Error(PENDING_MESSAGE);
+    }
+    return user;
   }
 
-  /* New accounts are always 'staff' (enforced by the handle_new_user trigger).
-   * Returns the user, or null if Supabase still asks for email confirmation. */
+  /* New accounts are always 'staff' (enforced by the handle_new_user trigger) and start unapproved.
+   * Returns the user (with pending: true while it waits for a manager),
+   * or null if Supabase still asks for email confirmation. */
   async function signUp({ full_name, email, password }) {
     ensureClient();
     profileCache = null;
@@ -129,7 +142,12 @@ FT.store = (function () {
       options: { data: { full_name: full_name.trim() } }
     }));
     if (!data.session) return null;          // "Confirm email" is switched on in Supabase
-    return getCurrentUser();
+    const user = await getCurrentUser();
+    if (user && !user.approved) {
+      await signOut();                        // no access until a manager approves the account
+      return Object.assign({}, user, { pending: true });
+    }
+    return user;
   }
 
   async function signOut() {
@@ -334,7 +352,7 @@ FT.store = (function () {
     ensureClient();
     await requireManager();
     const [profilesRes, batchesRes] = await Promise.all([
-      db.from('profiles').select('id, full_name, email, role, created_at').order('full_name', { ascending: true }),
+      db.from('profiles').select('*').order('full_name', { ascending: true }),
       db.from('stock_batches').select('added_by, disposed_by, status, quantity')
     ]);
     const profiles = check(profilesRes);
@@ -344,6 +362,7 @@ FT.store = (function () {
       full_name: p.full_name || '(no name)',
       email: p.email || '—',
       role: p.role,
+      approved: p.role === 'manager' || p.approved !== false,
       created_at: p.created_at,
       batches_added: batches.filter(b => b.added_by === p.id).length,
       disposals: batches.filter(b => b.status === 'disposed' && b.disposed_by === p.id).length
@@ -356,6 +375,26 @@ FT.store = (function () {
     await requireManager();
     check(await db.rpc('set_user_role', { target_user: userId, new_role: role }));
     return true;
+  }
+
+  /* Managers approve a new sign-up (approve = true) or take access away again (false).
+   * Uses the approve_user() database function, which only managers may run. */
+  async function approveUser(userId, approve = true) {
+    ensureClient();
+    await requireManager();
+    check(await db.rpc('approve_user', { target_user: userId, approve }));
+    return true;
+  }
+
+  /* Number of sign-ups waiting for approval (badge on the Team link). 0 if the column does not exist yet. */
+  async function countPending() {
+    if (!db) return 0;
+    try {
+      const { count, error } = await db.from('profiles').select('id', { count: 'exact', head: true }).eq('approved', false);
+      return error ? 0 : (count || 0);
+    } catch (e) {
+      return 0;
+    }
   }
 
   /* ---------- realtime: call back when any batch changes ---------- */
@@ -386,7 +425,7 @@ FT.store = (function () {
     getCurrentUser, signIn, signUp, signOut, onSignedOut,
     lookupBarcode,
     listBatches, getBatch, createBatch, updateBatch, updateQuantity, applyDiscount, disposeBatch, deleteBatch,
-    getWasteSummary, listTeam, setUserRole, subscribeToBatches,
+    getWasteSummary, listTeam, setUserRole, approveUser, countPending, subscribeToBatches,
     _mapCategory: mapCategory
   };
 })();

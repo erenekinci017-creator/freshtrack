@@ -2,10 +2,12 @@
 (async function () {
   // Already signed in → go straight to the dashboard
   try {
-    if (await FT.store.getCurrentUser()) {
+    const current = await FT.store.getCurrentUser();
+    if (current && current.approved) {
       window.location.replace('dashboard.html');
       return;
     }
+    if (current) await FT.store.signOut();     // signed in but still waiting for approval
   } catch (err) {
     document.getElementById('signinError').textContent = err.message;
     document.getElementById('signinError').classList.remove('d-none');
@@ -77,6 +79,14 @@
         setBusy(f, false);
         const ok = document.getElementById('registerSuccess');
         ok.textContent = 'Account created. Check your inbox and click the confirmation link, then sign in.';
+        ok.classList.remove('d-none');
+        return;
+      }
+      if (user.pending) {
+        f.reset();
+        setBusy(f, false);
+        const ok = document.getElementById('registerSuccess');
+        ok.textContent = 'Account created. A store manager must approve it before you can sign in. Ask your manager to open the Team page and press Approve.';
         ok.classList.remove('d-none');
         return;
       }

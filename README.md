@@ -15,6 +15,8 @@ The app is already connected to our Supabase project, so it runs as-is: open the
 - **Camera barcode scan** — on *Add Batch*, the **Scan** button reads EAN/UPC barcodes with the phone or laptop camera (library: html5-qrcode). Works on the live demo (HTTPS); typing the barcode still works everywhere.
 - **"Sell first" badge (FEFO)** — when the same product has several batches on the shelf, the one with the nearest expiry date gets a green **Sell first** badge on the Dashboard and Inventory, so staff put it in front.
 
+- **New-member approval** — anyone can register, but a new account cannot see or change any stock until a manager presses **Approve** on the *Team* page (a yellow number next to *Team* shows waiting sign-ups). Enforced by Row Level Security in the database (`sql/approval.sql`), not only by the web page.
+
 ## Team contributions
 
 | Member | Area (as in the proposal) | Commits |
@@ -39,13 +41,13 @@ The app is already connected to our Supabase project, so it runs as-is: open the
 
 1. **Supabase project** — create a project at supabase.com.
 2. **Database** — Supabase → *SQL Editor* → paste `sql/schema.sql` → *Run*.
-   (Databases created with an older `schema.sql`: also run `sql/grants.sql` and `sql/part3.sql`.)
+   (Databases created with an older `schema.sql`: also run `sql/grants.sql`, `sql/part3.sql` and `sql/approval.sql`.)
 3. **Email confirmation (for testing)** — *Authentication → Sign In / Providers → Email* → switch off *Confirm email*.
 4. **Connection** — put the Project URL and the **publishable / anon** key in `js/supabase-config.js`.
    Never put the secret / service_role key in the frontend.
 5. **First manager** — open the app, register, then in the SQL Editor run:
    ```sql
-   update public.profiles set role = 'manager'
+   update public.profiles set role = 'manager', approved = true
    where id = (select id from auth.users where email = 'your-email@example.com');
    ```
 6. **Demo data** — run `sql/reset-demo.sql` in the SQL Editor (after step 5). It deletes all products and batches and loads a clean demo set; run it again any time (e.g. on presentation day).

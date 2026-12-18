@@ -19,6 +19,12 @@ FT.ui = (function () {
       window.location.replace('index.html');
       return null;
     }
+    if (!user.approved) {
+      await FT.store.signOut();
+      flash('Your account is waiting for a manager\'s approval.', 'warning');
+      window.location.replace('index.html');
+      return null;
+    }
     if (managerOnly && user.role !== 'manager') {
       flash('This page is available to managers only.', 'warning');
       window.location.replace('dashboard.html');
@@ -26,9 +32,19 @@ FT.ui = (function () {
     }
     renderNavbar(page, user);
     showFlash();
+    if (user.role === 'manager') showPendingBadge();
     // Signed out in another tab → leave this page too
     FT.store.onSignedOut(() => window.location.replace('index.html'));
     return user;
+  }
+
+  /* Managers see how many sign-ups are waiting next to the Team link */
+  async function showPendingBadge() {
+    const n = await FT.store.countPending();
+    const link = document.querySelector('#ftNav a[href="team.html"]');
+    if (!n || !link || link.querySelector('.ft-pending-dot')) return;
+    link.insertAdjacentHTML('beforeend',
+      ` <span class="badge rounded-pill ft-pending-dot" title="${n} new sign-up${n === 1 ? '' : 's'} waiting for approval">${n}</span>`);
   }
 
   function renderNavbar(page, user) {

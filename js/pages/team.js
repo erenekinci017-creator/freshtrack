@@ -24,9 +24,13 @@
 
   function render() {
     const managers = members.filter(m => m.role === 'manager').length;
+    const pending = members.filter(m => !m.approved).length;
     document.getElementById('kpiMembers').textContent = fmt(members.length);
     document.getElementById('kpiManagers').textContent = fmt(managers);
-    document.getElementById('kpiStaff').textContent = fmt(members.length - managers);
+    document.getElementById('kpiStaff').textContent = fmt(members.length - managers - pending);
+    document.getElementById('kpiPending').textContent = fmt(pending);
+    // waiting members first, then everyone else by name
+    members.sort((a, b) => (a.approved === b.approved ? 0 : a.approved ? 1 : -1));
 
     if (!members.length) {
       body.innerHTML = FT.ui.emptyRow(6, 'bi-people', 'No members yet.');
@@ -37,11 +41,13 @@
       const isManager = m.role === 'manager';
       const action = isMe
         ? '<span class="small text-muted">This is you</span>'
-        : `<button type="button" class="btn btn-sm ${isManager ? 'btn-outline-secondary' : 'btn-outline-primary'}" data-role-change="${m.id}">
+        : !m.approved
+        ? `<button type="button" class="btn btn-sm btn-success" data-approve="${m.id}"><i class="bi bi-check2-circle me-1"></i>Approve</button>`
+        : `${!isManager ? `<button type="button" class="btn btn-sm btn-outline-secondary me-1" data-revoke="${m.id}" title="Take access away again"><i class="bi bi-slash-circle me-1"></i>Remove access</button>` : ''}<button type="button" class="btn btn-sm ${isManager ? 'btn-outline-secondary' : 'btn-outline-primary'}" data-role-change="${m.id}">
              <i class="bi ${isManager ? 'bi-arrow-down-circle' : 'bi-arrow-up-circle'} me-1"></i>${isManager ? 'Make staff' : 'Make manager'}
            </button>`;
       return `
-        <tr>
+        <tr class="${m.approved ? '' : 'ft-pending-row'}">
           <td class="ft-cell-product">
             <div class="d-flex align-items-center gap-2">
               <span class="ft-avatar" aria-hidden="true">${esc(initials(m.full_name))}</span>
@@ -51,7 +57,9 @@
               </div>
             </div>
           </td>
-          <td data-label="Role"><span class="badge ft-status ${isManager ? 'ft-status-discounted' : 'ft-status-active'}">${isManager ? 'Manager' : 'Staff'}</span></td>
+          <td data-label="Role">${m.approved
+            ? `<span class="badge ft-status ${isManager ? 'ft-status-discounted' : 'ft-status-active'}">${isManager ? 'Manager' : 'Staff'}</span>`
+            : '<span class="badge ft-status ft-status-pending"><i class="bi bi-hourglass-split me-1"></i>Waiting</span>'}</td>
           <td data-label="Joined" class="text-nowrap">${FT.utils.formatDate(String(m.created_at || '').slice(0, 10))}</td>
           <td data-label="Batches added" class="text-end">${fmt(m.batches_added)}</td>
           <td data-label="Disposals" class="text-end">${fmt(m.disposals)}</td>
@@ -61,6 +69,28 @@
   }
 
   body.addEventListener('click', (e) => {
+    const approveBtn = e.target.closest('[data-approve], [data-revoke]');
+    if (approveBtn) {
+      const approve = approveBtn.hasAttribute('data-approve');
+      const m = members.find(x => x.id === (approveBtn.dataset.approve || approveBtn.dataset.revoke));
+      if (!m) return;
+      FT.ui.modal({
+        title: approve ? 'Approve this member?' : 'Take access away?',
+        bodyHtml: `
+          <div class="ft-modal-summary mb-3"><div class="fw-semibold">${esc(m.full_name)}</div><div class="small text-muted">${esc(m.email)}</div></div>
+          <p class="small mb-0">${approve
+            ? 'They can sign in as Staff: add batches, update quantities and dispose stock. Only approve people who work in your store.'
+            : 'They will be signed out and cannot see the inventory until a manager approves them again.'}</p>`,
+        confirmText: approve ? 'Approve' : 'Remove access',
+        confirmClass: approve ? 'btn-success' : 'btn-danger',
+        onConfirm: async () => {
+          await FT.store.approveUser(m.id, approve);
+          FT.ui.toast(approve ? `${m.full_name} can now sign in.` : `${m.full_name} no longer has access.`, 'success');
+          await load();
+        }
+      });
+      return;
+    }
     const btn = e.target.closest('[data-role-change]');
     if (!btn) return;
     const m = members.find(x => x.id === btn.dataset.roleChange);
