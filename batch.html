@@ -39,9 +39,12 @@
                 <span class="input-group-text bg-white"><i class="bi bi-upc"></i></span>
                 <input type="text" class="form-control font-monospace" id="barcode" name="barcode" inputmode="numeric"
                        placeholder="e.g. 8690504000011" maxlength="14" autocomplete="off" required>
+                <button class="btn btn-outline-secondary" type="button" id="scanBtn" title="Scan the barcode with your camera">
+                  <i class="bi bi-camera"></i><span class="ms-1">Scan</span>
+                </button>
                 <button class="btn btn-outline-primary" type="button" id="fetchBtn">
                   <span class="spinner-border spinner-border-sm me-1 d-none" aria-hidden="true"></span>
-                  <i class="bi bi-cloud-download me-1"></i>Fetch product info
+                  <i class="bi bi-cloud-download me-1"></i><span class="d-none d-sm-inline">Fetch product info</span><span class="d-sm-none">Fetch</span>
                 </button>
                 <div class="invalid-feedback">Barcode must be 8 to 14 digits.</div>
               </div>

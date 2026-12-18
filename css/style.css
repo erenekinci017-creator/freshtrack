@@ -385,3 +385,20 @@ th[aria-sort="ascending"] .ft-sort .bi, th[aria-sort="descending"] .ft-sort .bi 
   .ft-nav-wrap, .ft-footer, #printBtn, #exportBtn, #liveStatus, .btn { display: none !important; }
   .ft-card { background: #fff; border-color: #ccc; color: #000; backdrop-filter: none; }
 }
+
+/* ---------- "Sell first" (FEFO) badge ---------- */
+.ft-sellfirst {
+  background: rgba(158, 220, 143, 0.16);
+  color: var(--ft-mint);
+  border: 1px solid rgba(158, 220, 143, 0.35);
+  font-weight: 600;
+  font-size: 0.7rem;
+  vertical-align: 0.15em;
+  border-radius: 999px;
+}
+
+/* ---------- Camera barcode scanner ---------- */
+#ftScanReader { width: 100%; min-height: 240px; border-radius: 14px; overflow: hidden; background: #000; }
+#ftScanReader video { width: 100% !important; height: auto !important; display: block; }
+#scanBtn { color: var(--ft-text); border-color: rgba(255, 255, 255, 0.16); }
+#scanBtn:hover { background: rgba(255, 255, 255, 0.08); }

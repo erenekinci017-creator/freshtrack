@@ -123,6 +123,148 @@
   }
 
   fetchBtn.addEventListener('click', fetchProduct);
+
+  /* ---------- camera barcode scan (phone or laptop camera) ---------- */
+  const SCANNER_SRC = 'https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js';
+  const scanBtn = document.getElementById('scanBtn');
+  let scannerLib = null;
+
+  function loadScannerLib() {
+    if (window.Html5Qrcode) return Promise.resolve();
+    if (scannerLib) return scannerLib;
+    scannerLib = new Promise((resolve, reject) => {
+      const tag = document.createElement('script');
+      tag.src = SCANNER_SRC;
+      tag.onload = () => resolve();
+      tag.onerror = () => { scannerLib = null; reject(new Error('The scanner could not be loaded. Check the internet connection or type the barcode.')); };
+      document.head.appendChild(tag);
+    });
+    return scannerLib;
+  }
+
+  /* Short "beep" like a store scanner (Web Audio, no sound file needed) + a vibration on phones */
+  let audioCtx = null;
+  function primeBeep() {          // must run inside the click, browsers only allow sound after a user action
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC && !audioCtx) audioCtx = new AC();
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    } catch (e) { audioCtx = null; }
+  }
+  function beep() {
+    try {
+      if (audioCtx) {
+        // Store-scanner style "BEEP": a bright ~2.7 kHz tone, hard attack, 170 ms,
+        // pushed through a compressor so it sounds as loud as the device volume allows.
+        const t = audioCtx.currentTime;
+        const comp = audioCtx.createDynamicsCompressor();
+        comp.threshold.value = -20; comp.knee.value = 0; comp.ratio.value = 12;
+        comp.attack.value = 0; comp.release.value = 0.05;
+        const master = audioCtx.createGain();
+        master.gain.value = 1.6;
+        comp.connect(master).connect(audioCtx.destination);
+
+        const env = audioCtx.createGain();
+        env.gain.setValueAtTime(0.0001, t);
+        env.gain.linearRampToValueAtTime(1, t + 0.004);
+        env.gain.setValueAtTime(1, t + 0.15);
+        env.gain.linearRampToValueAtTime(0.0001, t + 0.17);
+        env.connect(comp);
+
+        [['square', 2700, 0.55], ['sine', 2700, 1], ['sine', 5400, 0.25]].forEach(([type, freq, level]) => {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.value = freq;
+          g.gain.value = level;
+          osc.connect(g).connect(env);
+          osc.start(t);
+          osc.stop(t + 0.18);
+        });
+      }
+      if (navigator.vibrate) navigator.vibrate(80);
+    } catch (e) { /* sound is optional */ }
+  }
+
+  function openScanner() {
+    primeBeep();
+    const wrap = document.createElement('div');
+    wrap.className = 'modal fade';
+    wrap.tabIndex = -1;
+    wrap.innerHTML = `
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2 class="modal-title fs-5">Scan barcode</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <div id="ftScanReader"></div>
+            <p class="small text-muted mt-2 mb-0" data-scan-msg>Starting the camera… Hold the barcode inside the box.</p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+          </div>
+        </div>
+      </div>`;
+    document.body.appendChild(wrap);
+    const msg = wrap.querySelector('[data-scan-msg]');
+    const bsModal = new bootstrap.Modal(wrap);
+    let scanner = null;
+    let done = false;
+
+    const stop = async () => {
+      if (scanner) {
+        try { if (scanner.isScanning) await scanner.stop(); scanner.clear(); } catch (e) { /* already stopped */ }
+        scanner = null;
+      }
+    };
+    const fail = (text) => { msg.classList.remove('text-muted'); msg.classList.add('text-danger'); msg.textContent = text; };
+
+    wrap.addEventListener('hidden.bs.modal', async () => { await stop(); wrap.remove(); });
+    wrap.addEventListener('shown.bs.modal', async () => {
+      try {
+        await loadScannerLib();
+        const F = window.Html5QrcodeSupportedFormats;
+        scanner = new window.Html5Qrcode('ftScanReader', {
+          verbose: false,
+          formatsToSupport: [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E],
+          experimentalFeatures: { useBarCodeDetectorIfSupported: true }
+        });
+        await scanner.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: { width: 260, height: 120 } },
+          async (text) => {
+            const code = String(text).trim();
+            if (done || !FT.config.patterns.barcode.test(code)) return;
+            done = true;
+            beep();
+            await stop();
+            bsModal.hide();
+            f.barcode.value = code;
+            f.barcode.dispatchEvent(new Event('input'));
+            FT.ui.toast(`Scanned ${code}`, 'success');
+            fetchProduct();
+          },
+          () => { /* no barcode in this frame yet */ }
+        );
+        msg.textContent = 'Hold the barcode inside the box. It is read automatically.';
+      } catch (err) {
+        const text = String((err && (err.name || err.message)) || err);
+        if (/NotAllowed|Permission/i.test(text)) fail('Camera permission was denied. Allow the camera in the address bar, or type the barcode.');
+        else if (/NotFound|Requested device not found|no camera/i.test(text)) fail('No camera was found on this device. Type the barcode instead.');
+        else if (/NotReadable/i.test(text)) fail('The camera is being used by another app. Close it and try again.');
+        else fail(err && err.message ? err.message : 'The camera could not be started. Type the barcode instead.');
+      }
+    });
+    bsModal.show();
+  }
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    scanBtn.classList.add('d-none');   // very old browser or insecure page: keep keyboard entry only
+  } else {
+    scanBtn.addEventListener('click', openScanner);
+  }
   f.barcode.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') { e.preventDefault(); fetchProduct(); }   // barcode scanners send Enter
   });
@@ -236,6 +378,7 @@
       f.barcode.value = p.barcode || '';
       f.barcode.readOnly = true;
       fetchBtn.classList.add('d-none');
+      scanBtn.classList.add('d-none');
       document.querySelectorAll('[data-sample]').forEach(b => b.closest('.form-text').classList.add('d-none'));
       f.name.value = p.name || '';
       f.brand.value = p.brand || '';
