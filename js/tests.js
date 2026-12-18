@@ -45,6 +45,19 @@
     it('quantity 0 on shelf → sold out', () => expect(U.enrichBatch({ expiry_date: U.todayISO(), quantity: 0, status: 'active' }).soldOut).toBe(true));
     it('quantity 5 → not sold out', () => expect(U.enrichBatch({ expiry_date: U.todayISO(), quantity: 5, status: 'active' }).soldOut).toBe(false));
     it('disposed batch is never "sold out"', () => expect(U.enrichBatch({ expiry_date: U.todayISO(), quantity: 0, status: 'disposed' }).soldOut).toBe(false));
+    it('markSellFirst flags only the oldest batch of a product with several batches on the shelf', () => {
+      const list = U.markSellFirst([
+        { id: 1, product_id: 7, expiry_date: '2027-01-10', quantity: 5, status: 'active' },
+        { id: 2, product_id: 7, expiry_date: '2026-12-20', quantity: 5, status: 'active' },
+        { id: 3, product_id: 7, expiry_date: '2026-12-01', quantity: 0, status: 'active' },     // sold out: ignored
+        { id: 4, product_id: 7, expiry_date: '2026-11-01', quantity: 3, status: 'disposed' },   // disposed: ignored
+        { id: 5, product_id: 9, expiry_date: '2026-12-25', quantity: 4, status: 'active' }      // only batch: no badge
+      ]);
+      const flagged = list.filter(b => b.sellFirst).map(b => b.id);
+      expect(flagged.join(',')).toBe('2');
+      expect(list.find(b => b.id === 2).sameProductCount).toBe(2);
+    });
+
     it('sortByExpiry puts the nearest date first', () => {
       const list = U.sortByExpiry([{ expiry_date: '2027-01-05' }, { expiry_date: '2026-12-01' }, { expiry_date: '2026-12-20' }]);
       expect(list.map(b => b.expiry_date).join(',')).toBe('2026-12-01,2026-12-20,2027-01-05');

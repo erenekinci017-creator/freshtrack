@@ -33,7 +33,7 @@
     if (!silent) body.innerHTML = FT.ui.loadingRow(7);
     try {
       const rows = await FT.store.listBatches({ includeDisposed: true });
-      batches = rows.map(FT.utils.enrichBatch);
+      batches = FT.utils.markSellFirst(rows.map(FT.utils.enrichBatch));
       render();
     } catch (err) {
       body.innerHTML = FT.ui.emptyRow(7, 'bi-wifi-off', err.message);

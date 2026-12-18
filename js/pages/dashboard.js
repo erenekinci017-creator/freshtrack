@@ -19,7 +19,7 @@
     try {
       const rows = await FT.store.listBatches();
       // Sold-out batches (quantity 0) are no longer on the shelf → not counted on the dashboard
-      batches = FT.utils.sortByExpiry(rows.map(FT.utils.enrichBatch).filter(b => !b.soldOut));
+      batches = FT.utils.sortByExpiry(FT.utils.markSellFirst(rows.map(FT.utils.enrichBatch)).filter(b => !b.soldOut));
       renderKpis();
       renderPriority();
       renderAisles();

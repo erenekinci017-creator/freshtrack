@@ -98,12 +98,32 @@ FT.utils = (function () {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  /* "Sell first" (FEFO = first expired, first out): when the same product has more than one
+   * batch on the shelf, the batch with the nearest expiry date should be sold first. */
+  function markSellFirst(batches) {
+    const groups = {};
+    batches.forEach(b => {
+      const onShelf = b.status !== 'disposed' && Number(b.quantity) > 0;
+      const key = b.product_id ?? (b.product && (b.product.id ?? b.product.barcode));
+      if (onShelf && key != null) (groups[key] = groups[key] || []).push(b);
+    });
+    const firstIds = new Map();
+    Object.values(groups).forEach(list => {
+      if (list.length < 2) return;
+      const first = sortByExpiry(list)[0];
+      firstIds.set(first, list.length);
+    });
+    return batches.map(b => firstIds.has(b)
+      ? Object.assign({}, b, { sellFirst: true, sameProductCount: firstIds.get(b) })
+      : Object.assign({}, b, { sellFirst: false }));
+  }
+
   function sortByExpiry(batches) {
     return batches.slice().sort((a, b) => parseISODate(a.expiry_date) - parseISODate(b.expiry_date));
   }
 
   return {
     todayUTC, todayISO, isoDateFromToday, daysLeft, urgencyOf, daysLabel,
-    formatDate, formatNumber, escapeHtml, getQueryParam, enrichBatch, sortByExpiry, downloadCSV
+    formatDate, formatNumber, escapeHtml, getQueryParam, enrichBatch, sortByExpiry, markSellFirst, downloadCSV
   };
 })();

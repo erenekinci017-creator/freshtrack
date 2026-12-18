@@ -158,7 +158,9 @@ FT.ui = (function () {
       <div class="d-flex align-items-center gap-2">
         ${productThumb(p)}
         <div class="min-w-0">
-          <div class="fw-semibold text-truncate">${esc(p.name)}</div>
+          <div class="fw-semibold text-truncate">${esc(p.name)}${batch.sellFirst
+            ? ` <span class="badge ft-sellfirst" title="Oldest of ${batch.sameProductCount} batches of this product on the shelf: put it in front and sell it first"><i class="bi bi-arrow-up-circle me-1"></i>Sell first</span>`
+            : ''}</div>
           <div class="small text-muted">${esc(p.brand || '—')} · <span class="font-monospace">${esc(p.barcode)}</span></div>
         </div>
       </div>`;

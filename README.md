@@ -5,6 +5,23 @@ Muhammet Enes Demir (230408046) · Muhammet Eren Ekinci (230408059)
 
 FreshTrack helps grocery store teams log incoming product batches, see which batches expire soon, apply clearance discounts and keep a waste log by category.
 
+- **GitHub repository:** https://github.com/erenekinci017-creator/freshtrack
+- **Live demo (GitHub Pages):** https://erenekinci017-creator.github.io/freshtrack/
+
+The app is already connected to our Supabase project, so it runs as-is: open the live demo (or `index.html`) and register an account. New accounts start as **Staff**; a Manager can promote them on the *Team* page.
+
+## Extra features (beyond the proposal)
+
+- **Camera barcode scan** — on *Add Batch*, the **Scan** button reads EAN/UPC barcodes with the phone or laptop camera (library: html5-qrcode). Works on the live demo (HTTPS); typing the barcode still works everywhere.
+- **"Sell first" badge (FEFO)** — when the same product has several batches on the shelf, the one with the nearest expiry date gets a green **Sell first** badge on the Dashboard and Inventory, so staff put it in front.
+
+## Team contributions
+
+| Member | Area (as in the proposal) | Commits |
+|---|---|---|
+| Muhammet Enes Demir (@EnesDmr44) | Frontend UI, page layouts & theme, batch form with Open Food Facts lookup, dashboard alerts, search & filters, automated tests | Layouts/theme · Batch form + barcode + filters · Tests · README links · Camera scan |
+| Muhammet Eren Ekinci (@erenekinci017-creator) | Supabase schema & RLS, auth flow, batch CRUD, UTC urgency engine, waste summary & charts, team roles, realtime, demo data | Schema/RLS · Auth + CRUD + urgency · Waste/team/realtime · Reset script + README · Sell-first (FEFO) |
+
 ---
 
 ## Project status
@@ -18,7 +35,7 @@ FreshTrack helps grocery store teams log incoming product batches, see which bat
 
 ---
 
-## Setup (once)
+## Setup on your own Supabase project (optional)
 
 1. **Supabase project** — create a project at supabase.com.
 2. **Database** — Supabase → *SQL Editor* → paste `sql/schema.sql` → *Run*.
@@ -177,4 +194,4 @@ live refresh between the two windows. The step-by-step script is in `SUNUM_REHBE
 
 ## Technologies
 
-HTML5 · CSS3 · Bootstrap 5.3 (dark mode) · Bootstrap Icons · Google Fonts (Instrument Serif, Inter) · JavaScript (no framework) · Chart.js 4 · Supabase (Auth + PostgreSQL + RLS + Realtime) · Open Food Facts REST API
+HTML5 · CSS3 · Bootstrap 5.3 (dark mode) · Bootstrap Icons · Google Fonts (Instrument Serif, Inter) · JavaScript (no framework) · Chart.js 4 · html5-qrcode (camera scan) · Supabase (Auth + PostgreSQL + RLS + Realtime) · Open Food Facts REST API
