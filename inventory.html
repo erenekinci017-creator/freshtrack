@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0C0F0D">
+  <title>Inventory · FreshTrack</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app-nav"></div>
+
+  <main class="container-xl pb-4">
+    <header class="ft-page-header d-flex flex-wrap justify-content-between align-items-end gap-3">
+      <div>
+        <h1>Inventory</h1>
+        <p>Every batch on the shelves. Search by product name or barcode and filter by category or urgency.</p>
+      </div>
+      <a href="batch.html" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Add batch</a>
+    </header>
+
+    <!-- Search & filters (FR-05) -->
+    <section class="ft-card mb-3" aria-label="Search and filters">
+      <form class="ft-card-body row g-2 align-items-end" id="filterForm" role="search">
+        <div class="col-12 col-lg-4">
+          <label for="search" class="form-label small fw-semibold">Search</label>
+          <div class="input-group">
+            <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+            <input type="search" class="form-control" id="search" placeholder="Product name or barcode" autocomplete="off">
+          </div>
+        </div>
+        <div class="col-6 col-md-3 col-lg-2">
+          <label for="category" class="form-label small fw-semibold">Category</label>
+          <select class="form-select" id="category"><option value="">All categories</option></select>
+        </div>
+        <div class="col-6 col-md-3 col-lg-2">
+          <label for="urgency" class="form-label small fw-semibold">Urgency</label>
+          <select class="form-select" id="urgency">
+            <option value="">All urgency</option>
+            <option value="expired">Expired</option>
+            <option value="critical">Critical ≤ 3d</option>
+            <option value="warning">Warning ≤ 7d</option>
+            <option value="safe">Safe</option>
+          </select>
+        </div>
+        <div class="col-6 col-md-3 col-lg-2">
+          <label for="status" class="form-label small fw-semibold">Status</label>
+          <select class="form-select" id="status">
+            <option value="">On shelf (all)</option>
+            <option value="active">Active</option>
+            <option value="discounted">Discounted</option>
+            <option value="soldout">Sold out</option>
+            <option value="disposed">Disposed</option>
+          </select>
+        </div>
+        <div class="col-6 col-md-3 col-lg-2 d-grid">
+          <button type="button" class="btn btn-light border" id="resetFilters"><i class="bi bi-arrow-counterclockwise me-1"></i>Reset</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="ft-card" aria-labelledby="tableTitle">
+      <div class="ft-card-header">
+        <h2 id="tableTitle">Batches <span id="liveStatus" class="ft-live d-none ms-2 align-middle" role="status"></span></h2>
+        <div class="d-flex align-items-center gap-3">
+          <span class="small text-muted" id="resultCount" aria-live="polite"></span>
+          <button type="button" class="btn btn-sm btn-light border" id="exportBtn"><i class="bi bi-filetype-csv me-1"></i>Export CSV</button>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="table ft-table ft-table-stack">
+          <thead>
+            <tr>
+              <th scope="col" data-sort="name"><button type="button" class="ft-sort">Product <i class="bi bi-arrow-down-up"></i></button></th>
+              <th scope="col" data-sort="category"><button type="button" class="ft-sort">Category <i class="bi bi-arrow-down-up"></i></button></th>
+              <th scope="col" data-sort="aisle"><button type="button" class="ft-sort">Aisle <i class="bi bi-arrow-down-up"></i></button></th>
+              <th scope="col" class="text-end" data-sort="quantity"><button type="button" class="ft-sort">Qty <i class="bi bi-arrow-down-up"></i></button></th>
+              <th scope="col" data-sort="expiry"><button type="button" class="ft-sort">Expiry <i class="bi bi-arrow-down-up"></i></button></th>
+              <th scope="col">Status</th>
+              <th scope="col" class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="inventoryBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="ft-footer text-center">FreshTrack · Web Programming 2026 Final Project</footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/pages/inventory.js"></script>
+</body>
+</html>

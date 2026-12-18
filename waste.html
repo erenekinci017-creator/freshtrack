@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0C0F0D">
+  <title>Waste reports · FreshTrack</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app-nav"></div>
+
+  <main class="container-xl pb-4">
+    <header class="ft-page-header d-flex flex-wrap justify-content-between align-items-end gap-3">
+      <div>
+        <h1>Waste reports</h1>
+        <p>Active vs. disposed stock by category, and the full disposal log. Visible to managers only.</p>
+      </div>
+      <button type="button" class="btn btn-light border" id="printBtn"><i class="bi bi-printer me-1"></i>Print report</button>
+    </header>
+
+    <!-- Summary counters -->
+    <section class="row g-3 mb-4" aria-label="Waste summary">
+      <div class="col-6 col-lg-3">
+        <div class="ft-card ft-kpi ft-kpi-safe">
+          <span class="ft-kpi-icon"><i class="bi bi-box-seam"></i></span>
+          <div><div class="ft-kpi-value" id="kpiActive">–</div><div class="ft-kpi-label">Units on shelf</div></div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="ft-card ft-kpi ft-kpi-expired">
+          <span class="ft-kpi-icon"><i class="bi bi-trash3"></i></span>
+          <div><div class="ft-kpi-value" id="kpiDisposed">–</div><div class="ft-kpi-label">Units disposed</div></div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="ft-card ft-kpi ft-kpi-warning">
+          <span class="ft-kpi-icon"><i class="bi bi-percent"></i></span>
+          <div><div class="ft-kpi-value" id="kpiRate">–</div><div class="ft-kpi-label">Waste rate</div></div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="ft-card ft-kpi ft-kpi-critical">
+          <span class="ft-kpi-icon"><i class="bi bi-diagram-3"></i></span>
+          <div><div class="ft-kpi-value fs-4" id="kpiTop">–</div><div class="ft-kpi-label">Most wasted category</div></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="row g-4">
+      <!-- Category breakdown chart (Screen D) -->
+      <section class="col-lg-7" aria-labelledby="catTitle">
+        <div class="ft-card h-100">
+          <div class="ft-card-header">
+            <h2 id="catTitle">Active vs. disposed units by category</h2>
+          </div>
+          <div class="ft-card-body">
+            <div class="ft-chart-box"><canvas id="categoryChart" role="img" aria-label="Bar chart of active and disposed units per category"></canvas></div>
+            <div id="categoryList" class="mt-3"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Disposals over time -->
+      <section class="col-lg-5" aria-labelledby="trendTitle">
+        <div class="ft-card h-100">
+          <div class="ft-card-header">
+            <h2 id="trendTitle">Disposed units per week</h2>
+            <span class="small text-muted">last 8 weeks</span>
+          </div>
+          <div class="ft-card-body">
+            <div class="ft-chart-box"><canvas id="trendChart" role="img" aria-label="Bar chart of disposed units per week"></canvas></div>
+            <h3 class="h6 fw-bold mt-3 mb-2">Disposal reasons</h3>
+            <div id="reasonList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Disposal log -->
+      <section class="col-12" aria-labelledby="logTitle">
+        <div class="ft-card h-100">
+          <div class="ft-card-header">
+            <h2 id="logTitle">Disposal log</h2>
+            <div class="d-flex gap-2">
+              <select class="form-select form-select-sm w-auto" id="logCategory" aria-label="Filter disposal log by category">
+                <option value="">All categories</option>
+              </select>
+              <button type="button" class="btn btn-sm btn-light border text-nowrap" id="exportBtn"><i class="bi bi-filetype-csv me-1"></i>Export CSV</button>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="table ft-table ft-table-stack">
+              <thead>
+                <tr>
+                  <th scope="col">Date</th>
+                  <th scope="col">Product</th>
+                  <th scope="col">Aisle</th>
+                  <th scope="col" class="text-end">Qty</th>
+                  <th scope="col">Reason</th>
+                  <th scope="col">By</th>
+                </tr>
+              </thead>
+              <tbody id="logBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="ft-footer text-center">FreshTrack · Web Programming 2026 Final Project</footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.js"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/pages/waste.js"></script>
+</body>
+</html>

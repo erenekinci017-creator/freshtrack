@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0C0F0D">
+  <title>Dashboard · FreshTrack</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app-nav"></div>
+
+  <main class="container-xl pb-4">
+    <header class="ft-page-header d-flex flex-wrap justify-content-between align-items-end gap-3">
+      <div>
+        <p class="ft-eyebrow" id="todayLabel"></p>
+        <h1 id="greeting">Expiration dashboard</h1>
+        <p>Batches that need attention today, sorted by nearest expiry date. <span id="liveStatus" class="ft-live d-none ms-1" role="status"></span></p>
+      </div>
+      <a href="batch.html" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Add batch</a>
+    </header>
+
+    <!-- KPI counters (click → filtered inventory) -->
+    <section class="row g-3 mb-4" aria-label="Shelf health summary">
+      <div class="col-6 col-lg-3">
+        <a class="ft-card ft-kpi ft-kpi-expired" href="inventory.html?urgency=expired">
+          <span class="ft-kpi-icon"><i class="bi bi-x-octagon"></i></span>
+          <div><div class="ft-kpi-value" id="kpiExpired">–</div><div class="ft-kpi-label">Expired</div><div class="ft-kpi-sub" id="kpiExpiredUnits">&nbsp;</div></div>
+        </a>
+      </div>
+      <div class="col-6 col-lg-3">
+        <a class="ft-card ft-kpi ft-kpi-critical" href="inventory.html?urgency=critical">
+          <span class="ft-kpi-icon"><i class="bi bi-alarm"></i></span>
+          <div><div class="ft-kpi-value" id="kpiCritical">–</div><div class="ft-kpi-label">Critical ≤ 3 days</div><div class="ft-kpi-sub" id="kpiCriticalUnits">&nbsp;</div></div>
+        </a>
+      </div>
+      <div class="col-6 col-lg-3">
+        <a class="ft-card ft-kpi ft-kpi-warning" href="inventory.html?urgency=warning">
+          <span class="ft-kpi-icon"><i class="bi bi-exclamation-triangle"></i></span>
+          <div><div class="ft-kpi-value" id="kpiWarning">–</div><div class="ft-kpi-label">Warning ≤ 7 days</div><div class="ft-kpi-sub" id="kpiWarningUnits">&nbsp;</div></div>
+        </a>
+      </div>
+      <div class="col-6 col-lg-3">
+        <a class="ft-card ft-kpi ft-kpi-safe" href="inventory.html?urgency=safe">
+          <span class="ft-kpi-icon"><i class="bi bi-shield-check"></i></span>
+          <div><div class="ft-kpi-value" id="kpiSafe">–</div><div class="ft-kpi-label">Healthy stock</div><div class="ft-kpi-sub" id="kpiSafeUnits">&nbsp;</div></div>
+        </a>
+      </div>
+    </section>
+
+    <div class="row g-4">
+      <!-- Priority action table -->
+      <section class="col-12" aria-labelledby="priorityTitle">
+        <div class="ft-card">
+          <div class="ft-card-header">
+            <h2 id="priorityTitle"><i class="bi bi-lightning-charge me-1 text-warning"></i>Priority actions</h2>
+            <span class="small text-muted" id="priorityCount"></span>
+          </div>
+          <div class="table-responsive">
+            <table class="table ft-table ft-table-stack">
+              <thead>
+                <tr>
+                  <th scope="col">Product</th>
+                  <th scope="col">Aisle</th>
+                  <th scope="col" class="text-end">Qty</th>
+                  <th scope="col">Expiry</th>
+                  <th scope="col">Status</th>
+                  <th scope="col" class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="priorityBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Aisles that need attention -->
+      <aside class="col-12" aria-labelledby="aisleTitle">
+        <div class="row g-4">
+        <div class="col-lg-6"><div class="ft-card h-100">
+          <div class="ft-card-header"><h2 id="aisleTitle"><i class="bi bi-signpost-split me-1"></i>Aisles to check today</h2></div>
+          <div class="ft-card-body pt-2" id="aisleList"></div>
+        </div></div>
+        <div class="col-lg-6"><div class="ft-card h-100">
+          <div class="ft-card-header"><h2><i class="bi bi-info-circle me-1"></i>Urgency rule</h2></div>
+          <div class="ft-card-body small">
+            <div class="d-flex justify-content-between mb-2"><span class="ft-pill ft-pill-expired"><span class="ft-dot"></span>Expired</span><span class="text-muted">days left &lt; 0</span></div>
+            <div class="d-flex justify-content-between mb-2"><span class="ft-pill ft-pill-critical"><span class="ft-dot"></span>Critical</span><span class="text-muted">0 – 3 days</span></div>
+            <div class="d-flex justify-content-between mb-2"><span class="ft-pill ft-pill-warning"><span class="ft-dot"></span>Warning</span><span class="text-muted">4 – 7 days</span></div>
+            <div class="d-flex justify-content-between"><span class="ft-pill ft-pill-safe"><span class="ft-dot"></span>Safe</span><span class="text-muted">more than 7 days</span></div>
+          </div>
+        </div></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="ft-footer text-center">FreshTrack · Web Programming 2026 Final Project</footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/pages/dashboard.js"></script>
+</body>
+</html>

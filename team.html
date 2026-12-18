@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0C0F0D">
+  <title>Team · FreshTrack</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app-nav"></div>
+
+  <main class="container-xl pb-4">
+    <header class="ft-page-header">
+      <h1>Team</h1>
+      <p>Everyone with a FreshTrack account in your store. Managers can change roles here. Visible to managers only.</p>
+    </header>
+
+    <section class="row g-3 mb-4 ft-kpi-compact" aria-label="Team summary">
+      <div class="col-4">
+        <div class="ft-card ft-kpi ft-kpi-safe">
+          <span class="ft-kpi-icon"><i class="bi bi-people"></i></span>
+          <div><div class="ft-kpi-value" id="kpiMembers">–</div><div class="ft-kpi-label">Members</div></div>
+        </div>
+      </div>
+      <div class="col-4">
+        <div class="ft-card ft-kpi ft-kpi-critical">
+          <span class="ft-kpi-icon"><i class="bi bi-person-gear"></i></span>
+          <div><div class="ft-kpi-value" id="kpiManagers">–</div><div class="ft-kpi-label">Managers</div></div>
+        </div>
+      </div>
+      <div class="col-4">
+        <div class="ft-card ft-kpi ft-kpi-warning">
+          <span class="ft-kpi-icon"><i class="bi bi-person-badge"></i></span>
+          <div><div class="ft-kpi-value" id="kpiStaff">–</div><div class="ft-kpi-label">Staff</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ft-card" aria-labelledby="teamTitle">
+      <div class="ft-card-header">
+        <h2 id="teamTitle">Members</h2>
+        <span class="small text-muted"><i class="bi bi-info-circle me-1"></i>New sign-ups start as Staff.</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table ft-table ft-table-stack">
+          <thead>
+            <tr>
+              <th scope="col">Member</th>
+              <th scope="col">Role</th>
+              <th scope="col">Joined</th>
+              <th scope="col" class="text-end">Batches added</th>
+              <th scope="col" class="text-end">Disposals</th>
+              <th scope="col" class="text-end">Access</th>
+            </tr>
+          </thead>
+          <tbody id="teamBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="ft-footer text-center">FreshTrack · Web Programming 2026 Final Project</footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/pages/team.js"></script>
+</body>
+</html>
